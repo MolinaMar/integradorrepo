@@ -1,0 +1,59 @@
+{
+  "uid": "tv-main",
+  "title": "Transaction Validator Overview",
+  "timezone": "browser",
+  "schemaVersion": 37,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Latency (http_request_duration_seconds)",
+      "gridPos": {"x":0,"y":0,"w":12,"h":8},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le))", "legendFormat": "p95"},
+        {"expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[1m])) by (le))", "legendFormat": "p99"}
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Error Rate 5xx",
+      "gridPos": {"x":12,"y":0,"w":12,"h":8},
+      "targets": [
+        {"expr": "sum(rate(http_requests_error_total[1m]))", "legendFormat": "errors/s"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Event Loop Lag",
+      "gridPos": {"x":0,"y":8,"w":12,"h":8},
+      "targets": [
+        {"expr": "avg(nodejs_eventloop_lag_seconds)", "legendFormat": "lag"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory RSS",
+      "gridPos": {"x":12,"y":8,"w":12,"h":8},
+      "targets": [
+        {"expr": "process_resident_memory_bytes", "legendFormat": "rss"}
+      ]
+    },
+    {
+      "type": "logs",
+      "title": "Logs",
+      "gridPos": {"x":0,"y":16,"w":12,"h":8},
+      "options": {"showLabels": true, "showTime": true},
+      "targets": [
+        {"datasource": {"type": "loki", "uid": "Loki"}, "query": "{compose_service=\"app-blue\"} |~ \"validated|invalid_payload|internal_error\""}
+      ]
+    },
+    {
+      "type": "trace",
+      "title": "Traces",
+      "gridPos": {"x":12,"y":16,"w":12,"h":8},
+      "datasource": {"type": "jaeger", "uid": "Jaeger"},
+      "targets": []
+    }
+  ]
+}

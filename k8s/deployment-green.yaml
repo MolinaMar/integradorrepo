@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transaction-validator-green
+  namespace: payflow-mx
+  labels:
+    app: transaction-validator
+    version: green
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: transaction-validator
+      version: green
+  template:
+    metadata:
+      labels:
+        app: transaction-validator
+        version: green
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/OWNER/transaction-validator:green
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://jaeger.payflow-mx:4318"
+            - name: OTEL_SERVICE_NAME
+              value: "transaction-validator"
+            - name: SERVICE_VERSION
+              value: "green"
+            - name: ERROR_RATE
+              value: "0.008"
+            - name: P95_LATENCY_MS
+              value: "250"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
